@@ -133,7 +133,7 @@ async function readVisibleAccountNumber(win) {
       "(() => { const visible = e => !!(e && (e.offsetWidth || e.offsetHeight || e.getClientRects().length)); const labels = [...document.querySelectorAll('label,span,div,p')].filter(e => visible(e) && e.childElementCount === 0 && /^(account number|رقم الحساب)$/i.test((e.textContent || '').trim())); for (const label of labels) { let node = label; for (let depth = 0; depth < 5 && node; depth++, node = node.parentElement) { const input = [...(node.querySelectorAll ? node.querySelectorAll('input') : [])].find(i => visible(i) && i.type !== 'password' && /^\\d{5,20}$/.test((i.value || '').trim())); if (input) return input.value.trim(); const text = (node.innerText || '').trim(); const match = text.match(/(?:account number|رقم الحساب)\\s*[:：]?\\s*(\\d{5,20})/i); if (match) return match[1]; } } return null; })()",
       true
     );
-    if (typeof found === 'string' && /^\\d{5,20}$/.test(found)) {
+    if (typeof found === 'string' && /^\d{5,20}$/.test(found)) {
       accountLink.detectedId = found;
       accountLink.status = accountLink.expectedId ? (accountLink.expectedId === found ? 'تم التحقق: الرقم مطابق' : 'تنبيه: الرقم المقروء لا يطابق الرقم المدخل') : 'تمت قراءة رقم الحساب؛ أدخله في الخانة لتأكيد المطابقة';
       publish();
@@ -267,7 +267,7 @@ ipcMain.handle('flight:export-events', async () => {
   return { canceled: false, count: eventArchive.length };
 });
 ipcMain.handle('flight:set-account-id', (_event, value) => {
-  const id = String(value || '').replace(/\\D/g, '').slice(0, 20);
+  const id = String(value || '').replace(/\D/g, '').slice(0, 20);
   if (id.length < 5) return { ok: false, message: 'أدخل رقم حساب صحيحًا' };
   accountLink.expectedId = id;
   accountLink.status = accountLink.detectedId ? (accountLink.detectedId === id ? 'تم التحقق: الرقم مطابق' : 'تنبيه: الرقم المقروء لا يطابق الرقم المدخل') : 'تم حفظ الرقم محليًا؛ افتح الملف الشخصي داخل اللعبة للتحقق';
@@ -287,7 +287,7 @@ app.whenReady().then(() => {
   try {
     if (fs.existsSync(settingsPath)) {
       const savedSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-      if (/^\\d{5,20}$/.test(savedSettings.accountId || '')) accountLink.expectedId = savedSettings.accountId;
+      if (/^\d{5,20}$/.test(savedSettings.accountId || '')) accountLink.expectedId = savedSettings.accountId;
     }
   } catch (err) { console.error('[CRASH FLIGHT] Could not load settings:', err); }
   try {
