@@ -1,5 +1,9 @@
 const el = id => document.getElementById(id);
 el('openGame').addEventListener('click', () => window.flight.openGame());
+el('saveAccount').addEventListener('click', async () => {
+  const result = await window.flight.setAccountId(el('accountId').value);
+  el('accountStatus').textContent = result.message;
+});
 el('exportEvents')?.addEventListener('click', async () => {
   const result = await window.flight.exportEvents();
   if (!result?.canceled) {
@@ -31,6 +35,11 @@ function render(state) {
   const connection = el('connectionStatus');
   if (connection) connection.textContent = 'حالة الربط: ' + (s.connectionStatus || 'غير معروف');
 
+  const account = state.accountLink || {};
+  const accountInput = el('accountId');
+  if (accountInput && account.expectedId && accountInput.value !== account.expectedId) accountInput.value = account.expectedId;
+  const accountStatus = el('accountStatus');
+  if (accountStatus) accountStatus.textContent = account.status || 'الربط محلي؛ لا يتم إرسال الرقم إلى أي خادم';
   const insight = state.insights || {};
   const estimateNode = el('nextEstimate');
   if (estimateNode) estimateNode.textContent = insight.historicalMedian == null ? '—' : Number(insight.historicalMedian).toFixed(2) + 'x';
