@@ -40,6 +40,11 @@ function render(state) {
   if (accountInput && account.expectedId && accountInput.value !== account.expectedId) accountInput.value = account.expectedId;
   const accountStatus = el('accountStatus');
   if (accountStatus) accountStatus.textContent = account.status || 'الربط محلي؛ لا يتم إرسال الرقم إلى أي خادم';
+  const upcoming = state.upcomingRound || {};
+  const upcomingId = el('upcomingRoundId');
+  const upcomingStatus = el('upcomingRoundStatus');
+  if (upcomingId) upcomingId.textContent = upcoming.roundId ? 'رقم الجولة: ' + upcoming.roundId : 'الجولة القادمة: لم يُعثر على رقم بعد';
+  if (upcomingStatus) upcomingStatus.textContent = upcoming.status || 'في انتظار رسائل اللعبة';
   const insight = state.insights || {};
   const estimateNode = el('nextEstimate');
   if (estimateNode) estimateNode.textContent = insight.historicalMedian == null ? '—' : Number(insight.historicalMedian).toFixed(2) + 'x';
