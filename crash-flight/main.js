@@ -8,6 +8,9 @@ const { analyzeStageSignals, median } = require('./signal-analysis');
 let dashboard = null;
 let gameWindow = null;
 let archivePath = null;
+let settingsPath = null;
+let accountPoll = null;
+const accountLink = { expectedId: '', detectedId: '', status: 'أدخل رقم الحساب ثم افتح الملف الشخصي داخل اللعبة' };
 const eventArchive = [];
 function persistEventArchive() {
   if (!archivePath) return;
@@ -51,7 +54,7 @@ function publish() {
     rounds: state.rounds.slice(-100),
     currentRound: state.currentRound ? { ...state.currentRound } : null,
     stats: { ...state.stats },
-    messageLog: state.messageLog.slice(-30), insights: getInsights()
+    messageLog: state.messageLog.slice(-30), insights: getInsights(), accountLink: { ...accountLink }
   });
 }
 
@@ -123,6 +126,20 @@ function handleGameEvent(target, args) {
   publish();
 }
 
+async function readVisibleAccountNumber(win) {
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  try {
+    const found = await win.webContents.executeJavaScript(
+      "(() => { const visible = e => !!(e && (e.offsetWidth || e.offsetHeight || e.getClientRects().length)); const labels = [...document.querySelectorAll('label,span,div,p')].filter(e => visible(e) && e.childElementCount === 0 && /^(account number|رقم الحساب)$/i.test((e.textContent || '').trim())); for (const label of labels) { let node = label; for (let depth = 0; depth < 5 && node; depth++, node = node.parentElement) { const input = [...(node.querySelectorAll ? node.querySelectorAll('input') : [])].find(i => visible(i) && i.type !== 'password' && /^\\d{5,20}$/.test((i.value || '').trim())); if (input) return input.value.trim(); const text = (node.innerText || '').trim(); const match = text.match(/(?:account number|رقم الحساب)\\s*[:：]?\\s*(\\d{5,20})/i); if (match) return match[1]; } } return null; })()",
+      true
+    );
+    if (typeof found === 'string' && /^\\d{5,20}$/.test(found)) {
+      accountLink.detectedId = found;
+      accountLink.status = accountLink.expectedId ? (accountLink.expectedId === found ? 'تم التحقق: الرقم مطابق' : 'تنبيه: الرقم المقروء لا يطابق الرقم المدخل') : 'تمت قراءة رقم الحساب؛ أدخله في الخانة لتأكيد المطابقة';
+      publish();
+    }
+  } catch { /* Profile may be closed or page navigating. */ }
+}
 function attachGameMonitor(win) {
   const debuggerSession = win.webContents.debugger;
   try {
@@ -176,6 +193,11 @@ function openGameWindow() {
   });
 
   attachGameMonitor(gameWindow);
+  gameWindow.webContents.on('did-finish-load', () => {
+    if (accountPoll) clearInterval(accountPoll);
+    readVisibleAccountNumber(gameWindow);
+    accountPoll = setInterval(() => readVisibleAccountNumber(gameWindow), 2500);
+  });
   gameWindow.webContents.on('did-fail-load', (_event, code, description, url) => {
     setConnectionStatus('فشل تحميل اللعبة: ' + description);
     console.error('[CRASH FLIGHT] Game load failed:', code, description, url);
@@ -186,6 +208,8 @@ function openGameWindow() {
     }
   });
   gameWindow.on('closed', () => {
+    if (accountPoll) clearInterval(accountPoll);
+    accountPoll = null;
     gameWindow = null;
     setConnectionStatus('نافذة اللعبة مغلقة');
   });
@@ -242,6 +266,16 @@ ipcMain.handle('flight:export-events', async () => {
   fs.writeFileSync(result.filePath, JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), events: eventArchive }, null, 2), 'utf8');
   return { canceled: false, count: eventArchive.length };
 });
+ipcMain.handle('flight:set-account-id', (_event, value) => {
+  const id = String(value || '').replace(/\\D/g, '').slice(0, 20);
+  if (id.length < 5) return { ok: false, message: 'أدخل رقم حساب صحيحًا' };
+  accountLink.expectedId = id;
+  accountLink.status = accountLink.detectedId ? (accountLink.detectedId === id ? 'تم التحقق: الرقم مطابق' : 'تنبيه: الرقم المقروء لا يطابق الرقم المدخل') : 'تم حفظ الرقم محليًا؛ افتح الملف الشخصي داخل اللعبة للتحقق';
+  try { fs.writeFileSync(settingsPath, JSON.stringify({ accountId: id }), 'utf8'); }
+  catch (err) { return { ok: false, message: 'تعذر حفظ الرقم محليًا: ' + err.message }; }
+  publish();
+  return { ok: true, message: accountLink.status };
+});
 ipcMain.handle('flight:open-game', () => {
   openGameWindow();
   return true;
@@ -249,6 +283,13 @@ ipcMain.handle('flight:open-game', () => {
 
 app.whenReady().then(() => {
   archivePath = path.join(app.getPath('userData'), 'crash-flight-events.json');
+  settingsPath = path.join(app.getPath('userData'), 'settings.json');
+  try {
+    if (fs.existsSync(settingsPath)) {
+      const savedSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+      if (/^\\d{5,20}$/.test(savedSettings.accountId || '')) accountLink.expectedId = savedSettings.accountId;
+    }
+  } catch (err) { console.error('[CRASH FLIGHT] Could not load settings:', err); }
   try {
     if (fs.existsSync(archivePath)) {
       const saved = JSON.parse(fs.readFileSync(archivePath, 'utf8'));
