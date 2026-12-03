@@ -7,20 +7,20 @@
 <style>
 :root{color-scheme:dark;font-family:Segoe UI,Tahoma,sans-serif;background:#070b14;color:#edf4ff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#18365c 0,transparent 55%),#070b14}
-header{padding:14px 20px;border-bottom:1px solid #22324a;display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{margin:0;letter-spacing:2px;font-size:18px;color:#e8c66a}header small{display:none}
-main{padding:18px;max-width:none;margin:0;min-height:calc(100vh - 58px);display:flex;align-items:center;justify-content:center}
-#patternPanel{width:min(760px,100%);min-height:55vh;background:linear-gradient(145deg,#101e32,#0b1220);border:1px solid #29415f;border-radius:24px;padding:clamp(22px,5vw,54px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 20px 80px #0006}
-#patternPanel h2{margin:0 0 26px;font-size:clamp(22px,4vw,32px);color:#e8c66a}
-#proximity{font-size:clamp(22px,4.4vw,38px)!important;font-weight:800!important;color:#91a4bd;line-height:1.5}
-#proximityMeta{margin:18px 0 0;font-size:15px;color:#91a4bd;line-height:1.9}
-#connectionStatus{margin:28px 0 0;font-size:13px;color:#75d6a0}
+header{padding:7px 10px;border-bottom:1px solid #22324a;display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{margin:0;letter-spacing:1px;font-size:13px;color:#e8c66a}header small{display:none}
+main{padding:9px;max-width:none;margin:0;min-height:calc(100vh - 42px);display:flex;align-items:center;justify-content:center}
+#patternPanel{width:100%;min-height:0;background:linear-gradient(145deg,#101e32,#0b1220);border:1px solid #29415f;border-radius:12px;padding:14px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 8px 24px #0005}
+#patternPanel h2{margin:0 0 8px;font-size:16px;color:#e8c66a}
+#proximity{font-size:18px!important;font-weight:800!important;color:#91a4bd;line-height:1.35}
+#proximityMeta{margin:7px 0 0;font-size:10px;color:#91a4bd;line-height:1.5}
+#connectionStatus{margin:9px 0 0;font-size:10px;color:#75d6a0}
 button{border:0;border-radius:9px;padding:10px 14px;background:#e8c66a;color:#101522;font-weight:700;cursor:pointer}
 #exportEvents{display:none!important}
 .stats,.hero,.row,.panel:not(#patternPanel),footer{display:none!important}
-#openGame{font-size:13px;padding:9px 12px}
+#openGame{font-size:11px;padding:6px 9px;border-radius:7px}
 #planeState,.plane{display:none!important}
-@media(max-width:600px){header{padding:12px}h1{font-size:16px}main{padding:12px}#patternPanel{min-height:62vh;border-radius:18px}}
+@media(max-width:400px){header{padding:6px 8px}h1{font-size:12px}main{padding:7px}#patternPanel{border-radius:10px;padding:10px 8px}#proximity{font-size:15px!important}}
 </style>
 </head>
 <body>
