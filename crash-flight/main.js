@@ -197,10 +197,10 @@ function openGameWindow() {
 
 function createDashboard() {
   dashboard = new BrowserWindow({
-    width: 1180,
-    height: 820,
-    minWidth: 900,
-    minHeight: 650,
+    width: 460,
+    height: 300,
+    minWidth: 360,
+    minHeight: 240,
     show: false,
     backgroundColor: '#070b14',
     title: 'CRASH FLIGHT',
