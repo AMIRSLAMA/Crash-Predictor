@@ -14,7 +14,11 @@ main{padding:9px;max-width:none;margin:0;min-height:calc(100vh - 42px);display:f
 #patternPanel h2{margin:0 0 8px;font-size:16px;color:#e8c66a}
 #proximity{font-size:18px!important;font-weight:800!important;color:#91a4bd;line-height:1.35}
 #proximityMeta{margin:7px 0 0;font-size:10px;color:#91a4bd;line-height:1.5}
-#connectionStatus{margin:9px 0 0;font-size:10px;color:#75d6a0}
+#connectionStatus{margin:7px 0 0;font-size:10px;color:#75d6a0}
+#accountLink{width:100%;display:flex;gap:5px;margin-top:9px;align-items:center}
+#accountId{min-width:0;flex:1;background:#0a1424;border:1px solid #39516f;border-radius:6px;padding:6px;color:#edf4ff;font-size:11px}
+#saveAccount{padding:6px 8px;font-size:10px;white-space:nowrap}
+#accountStatus{font-size:9px;color:#91a4bd;margin:5px 0 0;min-height:12px}
 button{border:0;border-radius:9px;padding:10px 14px;background:#e8c66a;color:#101522;font-weight:700;cursor:pointer}
 #exportEvents{display:none!important}
 .stats,.hero,.row,.panel:not(#patternPanel),footer{display:none!important}
@@ -31,6 +35,7 @@ button{border:0;border-radius:9px;padding:10px 14px;background:#e8c66a;color:#10
 <div id="proximity">في انتظار بيانات الجولة</div>
 <p id="proximityMeta">يتم عرض حالة النمط التجريبي فقط. لا يمكن اعتبارها توقعًا لنتيجة الجولة.</p>
 <p id="connectionStatus">حالة الربط: لم يتم فتح نافذة اللعبة</p>
+<div id="accountLink"><input id="accountId" inputmode="numeric" autocomplete="off" placeholder="رقم الحساب Player ID"><button id="saveAccount">ربط الحساب</button></div><p id="accountStatus">الربط محلي؛ لا يتم إرسال الرقم إلى أي خادم</p>
 </section>
 <div class="hero"><div id="planeState">—</div><div class="plane">✈</div></div>
 <section class="stats">
