@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const { dialog } = require('electron');
 const { parseSignalRFrame } = require('./signalr-parser');
 const { analyzeStageSignals, median } = require('./signal-analysis');
+const { createUpcomingRoundTracker } = require('./upcoming-round');
+const upcomingTracker = createUpcomingRoundTracker();
 
 let dashboard = null;
 let gameWindow = null;
@@ -54,7 +56,7 @@ function publish() {
     rounds: state.rounds.slice(-100),
     currentRound: state.currentRound ? { ...state.currentRound } : null,
     stats: { ...state.stats },
-    messageLog: state.messageLog.slice(-30), insights: getInsights(), accountLink: { ...accountLink }
+    messageLog: state.messageLog.slice(-30), insights: getInsights(), accountLink: { ...accountLink }, upcomingRound: upcomingTracker.getState()
   });
 }
 
@@ -64,6 +66,7 @@ function setConnectionStatus(value) {
 }
 
 function handleGameEvent(target, args) {
+  upcomingTracker.observe(target, args, state.currentRound);
   const data = Array.isArray(args) ? (args[0] || {}) : (args || {});
   const roundId = data.l ?? data.roundId ?? data.round ?? null;
   const now = new Date().toISOString();
@@ -254,7 +257,7 @@ ipcMain.handle('flight:get-state', () => ({
   rounds: state.rounds.slice(-100),
   currentRound: state.currentRound ? { ...state.currentRound } : null,
   stats: { ...state.stats },
-  messageLog: state.messageLog.slice(-30), insights: getInsights()
+  messageLog: state.messageLog.slice(-30), insights: getInsights(), accountLink: { ...accountLink }, upcomingRound: upcomingTracker.getState()
 }));
 ipcMain.handle('flight:export-events', async () => {
   const result = await dialog.showSaveDialog(dashboard, {
